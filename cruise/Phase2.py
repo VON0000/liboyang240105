@@ -4,3 +4,81 @@
 # @Email : 13194626867@163.com
 # @File : Phase2.py
 # @Project : JiaGou
+import json
+
+from configurations import Configurations
+from utils_validate.const import Const
+
+
+class MainHandler:
+    PERFORMANCE_PATH = "../performance"
+
+    def __init__(self, json_file, ini_file):
+        with open(json_file, "r", encoding="utf-8") as json_file:
+            self.performance_file = json.load(json_file)
+
+        self.config = Configurations(ini_file)
+
+        self.delta_T = self.config.standard_msl_temperature - Const.T0
+
+    @staticmethod
+    def prepare_status_variables():
+        temperature_list = [0]
+        Hp_list = [0]
+        Drag_list = [0]
+        Thrust_list = [0]
+        ROCD_list = [0]
+        cruise_fuel_flow_list = [0]
+        TAS_list = [0]
+        fuel_list = [0]
+        second_list = [0]
+        distance_list = [0]
+        m_list = [0]
+
+        data_dic = {
+            "temperature": temperature_list,
+            "Hp": Hp_list,
+            "Drag": Drag_list,
+            "Thrust": Thrust_list,
+            "ROCD": ROCD_list,
+            "cruise_fuel_flow": cruise_fuel_flow_list,
+            "TAS": TAS_list,
+            "fuel": fuel_list,
+            "second": second_list,
+            "distance": distance_list,
+            "mass": m_list,
+        }
+        return data_dic
+
+    @staticmethod
+    def record(
+        data_dic,
+        T,
+        Hp,
+        drag,
+        thrust,
+        rocd_value,
+        cruise_fuel_flow,
+        TAS,
+        fuel,
+        second,
+        distance,
+        m_act,
+    ):
+        data_dic["temperature"].append(T)
+        data_dic["Hp"].append(Hp)
+        data_dic["Drag"].append(drag)
+        data_dic["Thrust"].append(thrust)
+        data_dic["ROCD"].append(rocd_value)
+        data_dic["cruise_fuel_flow"].append(cruise_fuel_flow)
+        data_dic["TAS"].append(TAS)
+        data_dic["fuel"].append(fuel)
+        data_dic["second"].append(second)
+        data_dic["distance"].append(distance)
+        data_dic["mass"].append(m_act)
+
+        return data_dic
+
+    def run(self):
+        while True:
+            ...
