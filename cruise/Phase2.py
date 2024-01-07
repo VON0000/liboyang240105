@@ -10,7 +10,14 @@ import math
 from configurations import Configurations
 from main_2309091444 import phase1MainHandler
 from utils_validate.const import Const
-from utils_validate.utils import get_density, get_pressure, get_CAS, calculate_distance
+from utils_validate.utils import (
+    get_density,
+    get_pressure,
+    get_CAS,
+    calculate_distance,
+    total_fuel,
+    calculate_rocd,
+)
 from utils_validate.validate import (
     validate_data,
     calculate_h_maxact,
@@ -141,6 +148,7 @@ class phase2MainHandler:
         thrust = data_dic_phase_1["Thrust"][-1]
         mass = data_dic_phase_1["mass"][-1]
         distance = data_dic_phase_1["distance"][-1]
+        fuel = data_dic_phase_1["fuel"][-1]
 
         T = data_dic_phase_1["temperature"][-1]
         delta_T = self.config.standard_msl_temperature - Const.T0
@@ -148,6 +156,7 @@ class phase2MainHandler:
         Hp = data_dic_phase_1["Hp"][-1]
         density = get_density(p, T)
 
+        data_dic = {}
         counter = 0
 
         while TAS < self.config.constant_mach_number:
@@ -178,8 +187,35 @@ class phase2MainHandler:
             mass, cruise_fuel_flow = fuel_flow(
                 (TAS + new_TAS) / 2, self.performance_file, drag, mass
             )
+            fuel = total_fuel(cruise_fuel_flow, fuel)
             TAS = new_TAS
 
+            rocd_value = calculate_rocd(
+                Hp, T, thrust, drag, self.config, delta_T, TAS, mass
+            )
+
             distance = calculate_distance(TAS) + distance
+            second = Const.step_interval * (counter + 1)
+
+            data_dic = self.record(
+                data_dic,
+                T,
+                Hp,
+                drag,
+                thrust,
+                rocd_value,
+                cruise_fuel_flow,
+                TAS,
+                fuel,
+                second,
+                distance,
+                mass,
+            )
 
             counter += 1
+
+        delta_V = self.config.constant_mach_number - TAS
+        if delta_V == 0:
+            print(data_dic)
+            print("Data input is correct for", self.performance_file["type"])
+            return data_dic
