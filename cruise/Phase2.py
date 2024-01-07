@@ -36,6 +36,14 @@ def get_thrust(thrust, counter):
     return thrust * 1.03
 
 
+def get_acceleration(thrust, drag, mass):
+    return (thrust - drag) / mass
+
+
+def get_TAS(TAS, acceleration):
+    return TAS + Const.step_interval * acceleration
+
+
 class MainHandler:
     PERFORMANCE_PATH = "../performance"
 
