@@ -191,7 +191,6 @@ class phase2MainHandler:
                 (TAS + new_TAS) / 2, self.performance_file, drag, mass
             )
             fuel = total_fuel(cruise_fuel_flow, fuel)
-            TAS = new_TAS
 
             rocd_value = calculate_rocd(
                 Hp, T, thrust, drag, self.config, delta_T, TAS, mass
@@ -215,6 +214,7 @@ class phase2MainHandler:
                 mass,
             )
 
+            TAS = new_TAS
             counter += 1
 
         delta_V = self.config.constant_mach_number - TAS
