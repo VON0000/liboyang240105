@@ -36,7 +36,6 @@ def get_thrust(thrust, counter):
     return thrust * 1.03
 
 
-
 class MainHandler:
     PERFORMANCE_PATH = "../performance"
 
