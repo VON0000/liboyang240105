@@ -6,6 +6,9 @@
 # @Project : JiaGou
 import json
 import math
+import time
+
+import pandas as pd
 
 from configurations import Configurations
 from main_2309091444 import phase1MainHandler
@@ -219,3 +222,21 @@ class phase2MainHandler:
             print(data_dic)
             print("Data input is correct for", self.performance_file["type"])
             return data_dic
+
+    @staticmethod
+    def out_put(data_dic):
+        df = pd.DataFrame(data_dic)
+        excel_file = "output_phase2.xlsx"
+        df.to_excel(excel_file, index=False)
+
+
+if __name__ == "__main__":
+    time_start = time.time()
+
+    handlerOfA320 = phase2MainHandler("../performance/A320.json", "config.ini")
+    data_dic = handlerOfA320.run()
+    handlerOfA320.out_put(data_dic)
+
+    time_end = time.time()
+    time_spend = time_end - time_start
+    print("totally used ", time_spend)
