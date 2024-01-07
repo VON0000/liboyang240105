@@ -5,9 +5,41 @@
 # @File : Phase2.py
 # @Project : JiaGou
 import json
+import math
 
 from configurations import Configurations
 from utils_validate.const import Const
+
+
+def get_drag(m, p, performance_file, config):
+    Cl = (
+        m
+        * Const.g0
+        / (
+            0.7
+            * p
+            * pow(performance_file["Ma"], 2)
+            * performance_file["S"]
+            * math.cos(config.bank_angle)
+        )
+    )
+    Cd = performance_file["CD0_CR"] + performance_file["CD2_CR"] * pow(Cl, 2)
+    return 0.7 * p * pow(performance_file["Ma"], 2) * performance_file["S"] * Cd
+
+
+def get_thrust(thrust, thr_maxcruise, drag, counter):
+    if thrust >= drag:
+        if counter <= 4:
+            thrust = thrust - thr_maxcruise * (7 - counter) / 100
+        else:
+            thrust = thrust - thr_maxcruise / 100
+        if thrust >= drag:
+            ...
+        else:
+            thrust = drag
+    else:
+        thrust = drag
+    return thrust
 
 
 class MainHandler:

@@ -62,22 +62,6 @@ def get_CAS(p, density, TAS):
     return CAS
 
 
-def get_drag(m, p, performance_file, config):
-    Cl = (
-        m
-        * Const.g0
-        / (
-            0.7
-            * p
-            * pow(performance_file["Ma"], 2)
-            * performance_file["S"]
-            * math.cos(config.bank_angle)
-        )
-    )
-    Cd = performance_file["CD0_CR"] + performance_file["CD2_CR"] * pow(Cl, 2)
-    return 0.7 * p * pow(performance_file["Ma"], 2) * performance_file["S"] * Cd
-
-
 def Thr_maxclimb_ISA(performance_file, Hp):
     thr_maxclimb_isa = performance_file["C_Tc1"] * (
         1
