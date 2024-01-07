@@ -251,7 +251,7 @@ def validate_data(performance_file, m_act, Hp, h_maxact, CAS, config, CAS_Mb_val
         sys.exit(1)
 
 
-class MainHandler:
+class phase1MainHandler:
     PERFORMANCE_PATH = "./performance"
 
     def __init__(self, json_file, ini_file):
@@ -400,7 +400,7 @@ class MainHandler:
 if __name__ == '__main__':
     time_start = time.time()
 
-    handlerOfA320 = MainHandler("./performance/A320.json", "config.ini")
+    handlerOfA320 = phase1MainHandler("./performance/A320.json", "config.ini")
     data_dic = handlerOfA320.run()
     handlerOfA320.out_put(data_dic)
 

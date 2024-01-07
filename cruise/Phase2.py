@@ -10,12 +10,18 @@ import math
 from configurations import Configurations
 from main_2309091444 import phase1MainHandler
 from utils_validate.const import Const
-from utils_validate.utils import get_density
+from utils_validate.utils import get_density, get_pressure, get_CAS, calculate_distance
+from utils_validate.validate import (
+    validate_data,
+    calculate_h_maxact,
+    calculate_Mb,
+    calculate_V_CAS_Mb,
+)
 
 
-def get_drag(m, p, T, TAS, performance_file, config):
+def get_drag(mass, p, T, TAS, performance_file, config):
     Cl = (
-        m
+        mass
         * Const.g0
         / (
             0.5
@@ -128,5 +134,52 @@ class phase2MainHandler:
         return data_dic
 
     def run(self):
-        while True:
-            ...
+        handlerOfA320 = phase1MainHandler("./performance/A320.json", "config.ini")
+        data_dic_phase_1 = handlerOfA320.run()
+
+        TAS = data_dic_phase_1["TAS"][-1]
+        thrust = data_dic_phase_1["Thrust"][-1]
+        mass = data_dic_phase_1["mass"][-1]
+        distance = data_dic_phase_1["distance"][-1]
+
+        T = data_dic_phase_1["temperature"][-1]
+        delta_T = self.config.standard_msl_temperature - Const.T0
+        p = get_pressure(T, delta_T)
+        Hp = data_dic_phase_1["Hp"][-1]
+        density = get_density(p, T)
+
+        counter = 0
+
+        while TAS < self.config.constant_mach_number:
+            thrust = get_thrust(thrust, counter)
+            drag = get_drag(mass, p, T, TAS, self.performance_file, self.config)
+            acceleration = get_acceleration(thrust, drag, mass)
+
+            h_maxact = calculate_h_maxact(self.performance_file, delta_T, mass)
+            CAS = get_CAS(p, density, TAS)
+            W_act = mass * Const.g0
+            Mb_value = calculate_Mb(p, self.performance_file, W_act)
+            CAS_Mb_values = calculate_V_CAS_Mb(p, density, Mb_value)
+
+            validate_data(
+                self.performance_file,
+                mass,
+                Hp,
+                h_maxact,
+                CAS,
+                self.config,
+                CAS_Mb_values,
+                density,
+                thrust,
+                drag,
+            )
+
+            new_TAS = get_TAS(TAS, acceleration)
+            mass, cruise_fuel_flow = fuel_flow(
+                (TAS + new_TAS) / 2, self.performance_file, drag, mass
+            )
+            TAS = new_TAS
+
+            distance = calculate_distance(TAS) + distance
+
+            counter += 1
