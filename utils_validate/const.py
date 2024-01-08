@@ -1,14 +1,12 @@
-from pydantic import BaseModel, Field
-
-
-class Const(BaseModel):
-    T0: float = Field(288.15, alias="T0")
-    p0: float = Field(101325, alias="p0")
-    rho0: float = Field(1.225, alias="rho0")
-    a0: float = Field(340.294, alias="a0")
-    kappa: float = Field(1.4, alias="kappa")
-    R: float = Field(287.05287, alias="R")
-    g0: float = Field(9.80665, alias="g0")
-    beta_T: float = Field(-0.0065, alias="beta_T")
-    mu: float = Field((kappa - 1) / kappa, alias="mu")
-    step_interval: int = Field(1, alias="step_interval")
+class Const:
+    T0: float = 288.15
+    p0: float = 101325
+    rho0: float = 1.225
+    a0: float = 340.294
+    kappa: float = 1.4
+    R: float = 287.05287
+    g0: float = 9.80665
+    beta_T: float = -0.0065
+    kappa_value: float = 1.4
+    mu: float = (kappa_value - 1) / kappa_value
+    step_interval: int = 1

@@ -1,4 +1,4 @@
-from const import Const
+from .const import Const
 
 
 def get_temperature(delta_T, Hp):
@@ -27,7 +27,7 @@ def get_gravity(mass):
     return mass * Const.g0
 
 
-def get_TAS(config, a):
+def get_target_TAS(config, a):
     return config.constant_mach_number * a
 
 

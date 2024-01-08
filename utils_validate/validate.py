@@ -2,7 +2,7 @@ import sys
 
 import numpy as np
 
-from const import Const
+from .const import Const
 
 
 def calculate_h_maxact(performance_file, delta_T, m_act):

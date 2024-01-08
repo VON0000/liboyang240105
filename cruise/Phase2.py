@@ -20,6 +20,8 @@ from utils_validate.utils import (
     calculate_distance,
     total_fuel,
     calculate_rocd,
+    get_a,
+    get_target_TAS,
 )
 from utils_validate.validate import (
     validate_data,
@@ -147,7 +149,7 @@ class phase2MainHandler:
         return data_dic
 
     def run(self):
-        handlerOfA320 = phase1MainHandler("./performance/A320.json", "config.ini")
+        handlerOfA320 = phase1MainHandler("../performance/A320.json", "../config.ini")
         data_dic_phase_1 = handlerOfA320.run()
 
         TAS = data_dic_phase_1["TAS"][-1]
@@ -162,7 +164,10 @@ class phase2MainHandler:
         Hp = data_dic_phase_1["Hp"][-1]
         density = get_density(p, T)
 
-        data_dic = {}
+        a = get_a(T)
+        target_TAS = get_target_TAS(self.config, a)
+
+        data_dic = self.prepare_status_variables()
         counter = 0
 
         while True:
@@ -218,13 +223,13 @@ class phase2MainHandler:
                 m_act,
             )
 
-            if TAS >= self.config.constant_mach_number:
+            if TAS >= target_TAS:
                 break
 
             TAS = new_TAS
             counter += 1
 
-        if self.are_first_four_digits_same(TAS, self.config.constant_mach_number):
+        if self.are_first_four_digits_same(TAS, target_TAS):
             print(data_dic)
             print("Data input is correct for", self.performance_file["type"])
             return data_dic
@@ -239,11 +244,9 @@ class phase2MainHandler:
             m_act = data_dic["mass"][-1]
             acceleration = get_acceleration(thrust, drag, m_act)
 
-            special_step_interval = (
-                self.config.constant_mach_number - TAS
-            ) / acceleration
+            special_step_interval = (target_TAS - TAS) / acceleration
             cruise_fuel_flow = fuel_flow(
-                (TAS + self.config.constant_mach_number) / 2,
+                (TAS + target_TAS) / 2,
                 self.performance_file,
                 drag,
             )
@@ -291,7 +294,9 @@ class phase2MainHandler:
 if __name__ == "__main__":
     time_start = time.time()
 
-    handlerOfA320 = phase2MainHandler("../performance/A320.json", "config.ini")
+    handlerOfA320 = phase2MainHandler(
+        "../performance/A320.json", "../config_phase2.ini"
+    )
     data_dic = handlerOfA320.run()
     handlerOfA320.out_put(data_dic)
 
