@@ -29,9 +29,9 @@ from utils_validate.validate import (
 )
 
 
-def get_drag(mass, p, T, TAS, performance_file, config):
+def get_drag(m_act, p, T, TAS, performance_file, config):
     Cl = (
-        mass
+        m_act
         * Const.g0
         / (
             0.5
@@ -53,8 +53,8 @@ def get_thrust(thrust, counter):
     return thrust * 1.03
 
 
-def get_acceleration(thrust, drag, mass):
-    return (thrust - drag) / mass
+def get_acceleration(thrust, drag, m_act):
+    return (thrust - drag) / m_act
 
 
 def get_TAS(TAS, acceleration):
@@ -149,7 +149,7 @@ class phase2MainHandler:
 
         TAS = data_dic_phase_1["TAS"][-1]
         thrust = data_dic_phase_1["Thrust"][-1]
-        mass = data_dic_phase_1["mass"][-1]
+        m_act = data_dic_phase_1["mass"][-1]
         distance = data_dic_phase_1["distance"][-1]
         fuel = data_dic_phase_1["fuel"][-1]
 
@@ -162,20 +162,20 @@ class phase2MainHandler:
         data_dic = {}
         counter = 0
 
-        while TAS < self.config.constant_mach_number:
+        while True:
             thrust = get_thrust(thrust, counter)
-            drag = get_drag(mass, p, T, TAS, self.performance_file, self.config)
-            acceleration = get_acceleration(thrust, drag, mass)
+            drag = get_drag(m_act, p, T, TAS, self.performance_file, self.config)
+            acceleration = get_acceleration(thrust, drag, m_act)
 
-            h_maxact = calculate_h_maxact(self.performance_file, delta_T, mass)
+            h_maxact = calculate_h_maxact(self.performance_file, delta_T, m_act)
             CAS = get_CAS(p, density, TAS)
-            W_act = mass * Const.g0
+            W_act = m_act * Const.g0
             Mb_value = calculate_Mb(p, self.performance_file, W_act)
             CAS_Mb_values = calculate_V_CAS_Mb(p, density, Mb_value)
 
             validate_data(
                 self.performance_file,
-                mass,
+                m_act,
                 Hp,
                 h_maxact,
                 CAS,
@@ -187,13 +187,13 @@ class phase2MainHandler:
             )
 
             new_TAS = get_TAS(TAS, acceleration)
-            mass, cruise_fuel_flow = fuel_flow(
-                (TAS + new_TAS) / 2, self.performance_file, drag, mass
+            m_act, cruise_fuel_flow = fuel_flow(
+                (TAS + new_TAS) / 2, self.performance_file, drag, m_act
             )
             fuel = total_fuel(cruise_fuel_flow, fuel)
 
             rocd_value = calculate_rocd(
-                Hp, T, thrust, drag, self.config, delta_T, TAS, mass
+                Hp, T, thrust, drag, self.config, delta_T, TAS, m_act
             )
 
             distance = calculate_distance(TAS) + distance
@@ -211,17 +211,27 @@ class phase2MainHandler:
                 fuel,
                 second,
                 distance,
-                mass,
+                m_act,
             )
+
+            if TAS >= self.config.constant_mach_number:
+                break
 
             TAS = new_TAS
             counter += 1
 
-        delta_V = self.config.constant_mach_number - TAS
-        if delta_V == 0:
+        if self.are_first_four_digits_same(TAS, self.config.constant_mach_number):
             print(data_dic)
             print("Data input is correct for", self.performance_file["type"])
             return data_dic
+        else:
+            ...
+
+    @staticmethod
+    def are_first_four_digits_same(num1, num2):
+        num1_scaled = int(num1 * 10000)
+        num2_scaled = int(num2 * 10000)
+        return num1_scaled == num2_scaled
 
     @staticmethod
     def out_put(data_dic):
