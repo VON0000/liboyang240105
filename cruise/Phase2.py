@@ -61,7 +61,7 @@ def get_TAS(TAS, acceleration):
     return TAS + Const.step_interval * acceleration
 
 
-def fuel_flow(TAS, performance_file, thrust, m_act):
+def fuel_flow(TAS, performance_file, thrust):
     thrust_specific_fuel_consumption = (
         performance_file["C_f1"] * (1 + TAS) / 0.5144 / performance_file["C_f2"]
     )
@@ -70,8 +70,11 @@ def fuel_flow(TAS, performance_file, thrust, m_act):
     cruise_fuel_flow = (
         nominal_fuel_flow * performance_file["C_fcr"] / 60
     )  # f_cr is the cruise fuel flow,[kg/s]
-    m_act = m_act - cruise_fuel_flow * Const.step_interval
-    return m_act, cruise_fuel_flow
+    return cruise_fuel_flow
+
+
+def get_m_act(m_act, cruise_fuel_flow):
+    return m_act - cruise_fuel_flow * Const.step_interval
 
 
 class phase2MainHandler:
@@ -187,9 +190,10 @@ class phase2MainHandler:
             )
 
             new_TAS = get_TAS(TAS, acceleration)
-            m_act, cruise_fuel_flow = fuel_flow(
-                (TAS + new_TAS) / 2, self.performance_file, drag, m_act
+            cruise_fuel_flow = fuel_flow(
+                (TAS + new_TAS) / 2, self.performance_file, drag
             )
+            m_act = get_m_act(m_act, cruise_fuel_flow)
             fuel = total_fuel(cruise_fuel_flow, fuel)
 
             rocd_value = calculate_rocd(
@@ -225,7 +229,51 @@ class phase2MainHandler:
             print("Data input is correct for", self.performance_file["type"])
             return data_dic
         else:
-            ...
+            for key in data_dic:
+                if data_dic[key]:
+                    data_dic[key].pop()
+
+            TAS = data_dic["TAS"][-1]
+            thrust = data_dic["Thrust"][-1]
+            drag = data_dic["Drag"][-1]
+            m_act = data_dic["mass"][-1]
+            acceleration = get_acceleration(thrust, drag, m_act)
+
+            special_step_interval = (
+                self.config.constant_mach_number - TAS
+            ) / acceleration
+            cruise_fuel_flow = fuel_flow(
+                (TAS + self.config.constant_mach_number) / 2,
+                self.performance_file,
+                drag,
+            )
+            m_act = m_act - cruise_fuel_flow * special_step_interval
+            drag = get_drag(m_act, p, T, TAS, self.performance_file, self.config)
+            thrust = drag
+
+            fuel = total_fuel(cruise_fuel_flow, fuel)
+            rocd_value = calculate_rocd(
+                Hp, T, thrust, drag, self.config, delta_T, TAS, m_act
+            )
+            distance = calculate_distance(TAS) + distance
+            second = Const.step_interval * (counter + 1)
+
+            data_dic = self.record(
+                data_dic,
+                T,
+                Hp,
+                drag,
+                thrust,
+                rocd_value,
+                cruise_fuel_flow,
+                TAS,
+                fuel,
+                second,
+                distance,
+                m_act,
+            )
+
+            return data_dic
 
     @staticmethod
     def are_first_four_digits_same(num1, num2):
