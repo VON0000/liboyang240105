@@ -12,7 +12,6 @@ level flight at cruise alt with changing cruise speed
 """
 
 import json
-import math
 import time
 
 import pandas as pd
