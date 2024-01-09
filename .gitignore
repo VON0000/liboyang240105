@@ -136,3 +136,5 @@ dustbin/
 lightning_logs/
 data/
 AutogluonModels/
+
+docs/
