@@ -1,3 +1,5 @@
+import math
+
 from .const import Const
 
 
@@ -130,3 +132,19 @@ def total_fuel(cruise_fuel_flow, fuel, step_interval=Const.step_interval):
 def calculate_Hp(ROCD, Hp, step_interval=Const.step_interval):
     Hp = Hp + ROCD * step_interval
     return Hp
+
+
+def get_drag(m_act, p, T, TAS, performance_file, config):
+    Cl = (
+        m_act
+        * Const.g0
+        / (
+            0.5
+            * get_density(p, T)
+            * pow(TAS, 2)  # phase1的真空速
+            * performance_file["S"]
+            * math.cos(config.bank_angle)
+        )
+    )
+    Cd = performance_file["CD0_CR"] + performance_file["CD2_CR"] * pow(Cl, 2)
+    return 0.5 * get_density(p, T) * pow(TAS, 2) * performance_file["S"] * Cd

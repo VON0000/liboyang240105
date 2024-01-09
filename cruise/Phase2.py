@@ -31,6 +31,7 @@ from utils_validate.utils import (
     get_TAS,
     get_m_act,
     fuel_flow,
+    get_drag,
 )
 from utils_validate.validate import (
     validate_data,
@@ -38,23 +39,6 @@ from utils_validate.validate import (
     calculate_Mb,
     calculate_V_CAS_Mb,
 )
-
-
-# TODO
-def get_drag(m_act, p, T, TAS, performance_file, config):
-    Cl = (
-        m_act
-        * Const.g0
-        / (
-            0.5
-            * get_density(p, T)
-            * pow(TAS, 2)  # phase1的真空速
-            * performance_file["S"]
-            * math.cos(config.bank_angle)
-        )
-    )
-    Cd = performance_file["CD0_CR"] + performance_file["CD2_CR"] * pow(Cl, 2)
-    return 0.5 * get_density(p, T) * pow(TAS, 2) * performance_file["S"] * Cd
 
 
 def get_thrust(thrust, counter):
