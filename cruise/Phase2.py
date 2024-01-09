@@ -30,6 +30,7 @@ from utils_validate.utils import (
     get_a,
     get_TAS,
     get_m_act,
+    fuel_flow,
 )
 from utils_validate.validate import (
     validate_data,
@@ -69,18 +70,6 @@ def get_acceleration(thrust, drag, m_act):
 
 def get_newTAS(TAS, acceleration):
     return TAS + Const.step_interval * acceleration
-
-
-def fuel_flow(TAS, performance_file, thrust):
-    thrust_specific_fuel_consumption = (
-        performance_file["C_f1"] * (1 + TAS) / 0.5144 / performance_file["C_f2"]
-    )
-    # f_nom is the nominal fuel flow,[kg/min]       注意，这里后期需要改成推力，迭代计算
-    nominal_fuel_flow = thrust_specific_fuel_consumption * thrust / 1000
-    cruise_fuel_flow = (
-        nominal_fuel_flow * performance_file["C_fcr"] / 60
-    )  # f_cr is the cruise fuel flow,[kg/s]
-    return cruise_fuel_flow
 
 
 class phase2MainHandler:
@@ -252,7 +241,7 @@ class phase2MainHandler:
             cruise_fuel_flow = fuel_flow(
                 (TAS + target_TAS) / 2,
                 self.performance_file,
-                drag,
+                thrust,
             )
             m_act = m_act - cruise_fuel_flow * special_step_interval
             drag = get_drag(m_act, p, T, TAS, self.performance_file, self.config)

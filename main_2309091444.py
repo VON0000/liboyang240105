@@ -194,10 +194,10 @@ def calculate_distance(TAS):
     return local_distance
 
 
-def fuel_flow(TAS, performance_file, drag, m_act):
+def fuel_flow(TAS, performance_file, thrust, m_act):
     thrust_specific_fuel_consumption = (performance_file['C_f1'] * (1 + TAS) / 0.5144 / performance_file['C_f2'])
     # f_nom is the nominal fuel flow,[kg/min]       注意，这里后期需要改成推力，迭代计算
-    nominal_fuel_flow = (thrust_specific_fuel_consumption * drag / 1000)
+    nominal_fuel_flow = (thrust_specific_fuel_consumption * thrust / 1000)
     cruise_fuel_flow = (nominal_fuel_flow * performance_file['C_fcr'] / 60)  # f_cr is the cruise fuel flow,[kg/s]
     m_act = m_act - cruise_fuel_flow * step_interval
     return m_act, cruise_fuel_flow
@@ -368,7 +368,7 @@ class phase1MainHandler:
                 drag,
             )
 
-            temp_act, cruise_fuel_flow = fuel_flow(TAS, self.performance_file, drag, m_act)
+            temp_act, cruise_fuel_flow = fuel_flow(TAS, self.performance_file, thrust, m_act)
             fuel = total_fuel(cruise_fuel_flow, fuel)
             temp_Hp = calculate_Hp(rocd_value, Hp)
 

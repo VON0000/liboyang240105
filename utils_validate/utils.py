@@ -107,6 +107,18 @@ def calculate_distance(TAS):
     return local_distance
 
 
+def fuel_flow(TAS, performance_file, thrust):
+    thrust_specific_fuel_consumption = (
+        performance_file["C_f1"] * (1 + TAS) / 0.5144 / performance_file["C_f2"]
+    )
+    # f_nom is the nominal fuel flow,[kg/min]       注意，这里后期需要改成推力，迭代计算
+    nominal_fuel_flow = thrust_specific_fuel_consumption * thrust / 1000
+    cruise_fuel_flow = (
+        nominal_fuel_flow * performance_file["C_fcr"] / 60
+    )  # f_cr is the cruise fuel flow,[kg/s]
+    return cruise_fuel_flow
+
+
 def get_m_act(m_act, cruise_fuel_flow):
     return m_act - cruise_fuel_flow * Const.step_interval
 

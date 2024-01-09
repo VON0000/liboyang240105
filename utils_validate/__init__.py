@@ -9,6 +9,7 @@ from .utils import (
     get_TAS,
     get_CAS,
     get_m_act,
+    fuel_flow,
 )
 from .validate import (
     calculate_h_maxact,
