@@ -39,12 +39,20 @@ from utils_validate.validate import (
 )
 
 
-def get_thrust(thrust, counter):
+def get_increase_thrust(thrust, counter):
     if counter == 0:
-        return thrust * 1.03
-    if counter == 1:
         return thrust * 1.05
-    return thrust * 1.08
+    if counter == 1:
+        return thrust * 1.08
+    return thrust * 1.12
+
+
+def get_decrease_thrust(thrust, counter):
+    if counter == 0:
+        return thrust * 1.09
+    if counter == 1:
+        return thrust * 1.06
+    return thrust * 1.05
 
 
 def get_acceleration(thrust, drag, m_act):
@@ -149,9 +157,14 @@ class phase2MainHandler:
 
         data_dic = self.prepare_status_variables()
         counter = 0
+        counter_for_thrust = 0
 
         while True:
-            thrust = get_thrust(phase1_thrust, counter)
+            if data_dic["TAS"][-1] > 0.95 * target_TAS:
+                thrust = get_decrease_thrust(phase1_thrust, counter_for_thrust)
+                counter_for_thrust += 1
+            else:
+                thrust = get_increase_thrust(phase1_thrust, counter)
             drag = get_drag(m_act, p, T, TAS, self.performance_file, self.config)
             acceleration = get_acceleration(thrust, drag, m_act)
             CAS = get_CAS(p, density, TAS)
