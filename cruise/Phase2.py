@@ -25,7 +25,6 @@ from utils_validate.utils import (
     get_CAS,
     calculate_distance,
     total_fuel,
-    calculate_rocd,
     get_a,
     get_TAS,
     get_m_act,
@@ -42,10 +41,10 @@ from utils_validate.validate import (
 
 def get_thrust(thrust, counter):
     if counter == 0:
-        return thrust * 1.06
+        return thrust * 1.03
     if counter == 1:
         return thrust * 1.05
-    return thrust * 1.03
+    return thrust * 1.08
 
 
 def get_acceleration(thrust, drag, m_act):
@@ -80,6 +79,7 @@ class phase2MainHandler:
         second_list = [0]
         distance_list = [0]
         m_list = [0]
+        longitudinal_acceleration = [0]
 
         data_dic = {
             "temperature": temperature_list,
@@ -93,6 +93,7 @@ class phase2MainHandler:
             "second": second_list,
             "distance": distance_list,
             "mass": m_list,
+            "longitudinal_acceleration": longitudinal_acceleration,
         }
         return data_dic
 
@@ -110,6 +111,7 @@ class phase2MainHandler:
         second,
         distance,
         m_act,
+        acceleration,
     ):
         data_dic["temperature"].append(T)
         data_dic["Hp"].append(Hp)
@@ -122,6 +124,7 @@ class phase2MainHandler:
         data_dic["second"].append(second)
         data_dic["distance"].append(distance)
         data_dic["mass"].append(m_act)
+        data_dic["longitudinal_acceleration"].append(acceleration)
 
         return data_dic
 
@@ -130,7 +133,7 @@ class phase2MainHandler:
         data_dic_phase_1 = handlerOfA320.run()
 
         TAS = data_dic_phase_1["TAS"][-1]
-        thrust = data_dic_phase_1["Thrust"][-1]
+        phase1_thrust = data_dic_phase_1["Thrust"][-1]
         m_act = data_dic_phase_1["mass"][-1]
         distance = data_dic_phase_1["distance"][-1]
         fuel = data_dic_phase_1["fuel"][-1]
@@ -148,7 +151,7 @@ class phase2MainHandler:
         counter = 0
 
         while True:
-            thrust = get_thrust(thrust, counter)
+            thrust = get_thrust(phase1_thrust, counter)
             drag = get_drag(m_act, p, T, TAS, self.performance_file, self.config)
             acceleration = get_acceleration(thrust, drag, m_act)
             CAS = get_CAS(p, density, TAS)
@@ -178,9 +181,7 @@ class phase2MainHandler:
             m_act = get_m_act(m_act, cruise_fuel_flow)
             fuel = total_fuel(cruise_fuel_flow, fuel)
 
-            rocd_value = calculate_rocd(
-                Hp, T, thrust, drag, self.config, delta_T, TAS, m_act
-            )
+            rocd_value = 0
 
             distance = calculate_distance(TAS) + distance
             second = Const.step_interval * (counter + 1)
@@ -198,6 +199,7 @@ class phase2MainHandler:
                 second,
                 distance,
                 m_act,
+                acceleration,
             )
 
             if TAS >= target_TAS:
@@ -236,9 +238,7 @@ class phase2MainHandler:
             fuel = total_fuel(
                 cruise_fuel_flow, fuel, step_interval=special_step_interval
             )
-            rocd_value = calculate_rocd(
-                Hp, T, thrust, drag, self.config, delta_T, TAS, m_act
-            )
+            rocd_value = 0
             distance = (
                 calculate_distance(TAS, step_interval=special_step_interval) + distance
             )
@@ -257,6 +257,7 @@ class phase2MainHandler:
                 second,
                 distance,
                 m_act,
+                acceleration,
             )
 
             stable_start_second = data_dic["second"][-1]
@@ -277,10 +278,9 @@ class phase2MainHandler:
                 m_act = get_m_act(m_act, cruise_fuel_flow)
 
                 fuel = total_fuel(cruise_fuel_flow, fuel)
-                rocd_value = calculate_rocd(
-                    Hp, T, thrust, drag, self.config, delta_T, TAS, m_act
-                )
+                rocd_value = 0
                 distance = calculate_distance(TAS) + distance
+                acceleration = get_acceleration(thrust, drag, m_act)
 
                 data_dic = self.record(
                     data_dic,
@@ -295,6 +295,7 @@ class phase2MainHandler:
                     second,
                     distance,
                     m_act,
+                    acceleration,
                 )
 
                 if second - stable_start_second > 60:
