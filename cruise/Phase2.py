@@ -4,6 +4,13 @@
 # @Email : 13194626867@163.com
 # @File : Phase2.py
 # @Project : JiaGou
+
+"""
+
+level flight at cruise alt with changing cruise speed
+
+"""
+
 import json
 import math
 import time
@@ -21,7 +28,8 @@ from utils_validate.utils import (
     total_fuel,
     calculate_rocd,
     get_a,
-    get_target_TAS,
+    get_TAS,
+    get_m_act,
 )
 from utils_validate.validate import (
     validate_data,
@@ -59,7 +67,7 @@ def get_acceleration(thrust, drag, m_act):
     return (thrust - drag) / m_act
 
 
-def get_TAS(TAS, acceleration):
+def get_newTAS(TAS, acceleration):
     return TAS + Const.step_interval * acceleration
 
 
@@ -73,10 +81,6 @@ def fuel_flow(TAS, performance_file, thrust):
         nominal_fuel_flow * performance_file["C_fcr"] / 60
     )  # f_cr is the cruise fuel flow,[kg/s]
     return cruise_fuel_flow
-
-
-def get_m_act(m_act, cruise_fuel_flow):
-    return m_act - cruise_fuel_flow * Const.step_interval
 
 
 class phase2MainHandler:
@@ -165,7 +169,7 @@ class phase2MainHandler:
         density = get_density(p, T)
 
         a = get_a(T)
-        target_TAS = get_target_TAS(self.config, a)
+        target_TAS = get_TAS(self.config, a)
 
         data_dic = self.prepare_status_variables()
         counter = 0
@@ -174,10 +178,10 @@ class phase2MainHandler:
             thrust = get_thrust(thrust, counter)
             drag = get_drag(m_act, p, T, TAS, self.performance_file, self.config)
             acceleration = get_acceleration(thrust, drag, m_act)
-
-            h_maxact = calculate_h_maxact(self.performance_file, delta_T, m_act)
             CAS = get_CAS(p, density, TAS)
             W_act = m_act * Const.g0
+
+            h_maxact = calculate_h_maxact(self.performance_file, delta_T, m_act)
             Mb_value = calculate_Mb(p, self.performance_file, W_act)
             CAS_Mb_values = calculate_V_CAS_Mb(p, density, Mb_value)
 
@@ -194,9 +198,9 @@ class phase2MainHandler:
                 drag,
             )
 
-            new_TAS = get_TAS(TAS, acceleration)
+            new_TAS = get_newTAS(TAS, acceleration)
             cruise_fuel_flow = fuel_flow(
-                (TAS + new_TAS) / 2, self.performance_file, drag
+                (TAS + new_TAS) / 2, self.performance_file, thrust
             )
             m_act = get_m_act(m_act, cruise_fuel_flow)
             fuel = total_fuel(cruise_fuel_flow, fuel)

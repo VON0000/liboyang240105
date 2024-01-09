@@ -6,8 +6,9 @@ from .utils import (
     get_density,
     get_a,
     get_gravity,
-    get_target_TAS,
+    get_TAS,
     get_CAS,
+    get_m_act,
 )
 from .validate import (
     calculate_h_maxact,

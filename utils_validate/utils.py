@@ -27,7 +27,7 @@ def get_gravity(mass):
     return mass * Const.g0
 
 
-def get_target_TAS(config, a):
+def get_TAS(config, a):
     return config.constant_mach_number * a
 
 
@@ -107,8 +107,12 @@ def calculate_distance(TAS):
     return local_distance
 
 
+def get_m_act(m_act, cruise_fuel_flow):
+    return m_act - cruise_fuel_flow * Const.step_interval
+
+
 def total_fuel(cruise_fuel_flow, fuel):
-    return fuel + cruise_fuel_flow
+    return fuel + cruise_fuel_flow * Const.step_interval
 
 
 def calculate_Hp(ROCD, Hp):
