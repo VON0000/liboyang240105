@@ -40,6 +40,7 @@ from utils_validate.validate import (
 )
 
 
+# TODO
 def get_drag(m_act, p, T, TAS, performance_file, config):
     Cl = (
         m_act
@@ -274,6 +275,47 @@ class phase2MainHandler:
                 distance,
                 m_act,
             )
+
+            stable_start_second = data_dic["second"][-1]
+
+            m_act = data_dic["mass"][-1]
+            TAS = data_dic["TAS"][-1]
+            while True:
+                stable_step_interval = Const.step_interval  # 1s
+                second = stable_step_interval + second
+
+                drag = get_drag(m_act, p, T, TAS, self.performance_file, self.config)
+                thrust = drag
+                cruise_fuel_flow = fuel_flow(
+                    TAS,
+                    self.performance_file,
+                    thrust,
+                )
+                m_act = get_m_act(m_act, cruise_fuel_flow)
+
+                fuel = total_fuel(cruise_fuel_flow, fuel)
+                rocd_value = calculate_rocd(
+                    Hp, T, thrust, drag, self.config, delta_T, TAS, m_act
+                )
+                distance = calculate_distance(TAS) + distance
+
+                data_dic = self.record(
+                    data_dic,
+                    T,
+                    Hp,
+                    drag,
+                    thrust,
+                    rocd_value,
+                    cruise_fuel_flow,
+                    TAS,
+                    fuel,
+                    second,
+                    distance,
+                    m_act,
+                )
+
+                if second - stable_start_second > 60:
+                    break
 
             return data_dic
 
