@@ -243,16 +243,22 @@ class phase2MainHandler:
                 self.performance_file,
                 thrust,
             )
-            m_act = m_act - cruise_fuel_flow * special_step_interval
+            m_act = get_m_act(
+                m_act, cruise_fuel_flow, step_interval=special_step_interval
+            )
             drag = get_drag(m_act, p, T, TAS, self.performance_file, self.config)
             thrust = drag
 
-            fuel = total_fuel(cruise_fuel_flow, fuel)
+            fuel = total_fuel(
+                cruise_fuel_flow, fuel, step_interval=special_step_interval
+            )
             rocd_value = calculate_rocd(
                 Hp, T, thrust, drag, self.config, delta_T, TAS, m_act
             )
-            distance = calculate_distance(TAS) + distance
-            second = Const.step_interval * (counter + 1)
+            distance = (
+                calculate_distance(TAS, step_interval=special_step_interval) + distance
+            )
+            second = special_step_interval + data_dic["second"][-1]
 
             data_dic = self.record(
                 data_dic,

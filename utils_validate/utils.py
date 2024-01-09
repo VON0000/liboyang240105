@@ -102,8 +102,8 @@ def calculate_rocd(Hp, T, thrust, drag, config, delta_T, TAS, m_act):
     return rocd_value
 
 
-def calculate_distance(TAS):
-    local_distance = TAS * Const.step_interval
+def calculate_distance(TAS, step_interval=Const.step_interval):
+    local_distance = TAS * step_interval
     return local_distance
 
 
@@ -119,14 +119,14 @@ def fuel_flow(TAS, performance_file, thrust):
     return cruise_fuel_flow
 
 
-def get_m_act(m_act, cruise_fuel_flow):
-    return m_act - cruise_fuel_flow * Const.step_interval
+def get_m_act(m_act, cruise_fuel_flow, step_interval=Const.step_interval):
+    return m_act - cruise_fuel_flow * step_interval
 
 
-def total_fuel(cruise_fuel_flow, fuel):
-    return fuel + cruise_fuel_flow * Const.step_interval
+def total_fuel(cruise_fuel_flow, fuel, step_interval=Const.step_interval):
+    return fuel + cruise_fuel_flow * step_interval
 
 
-def calculate_Hp(ROCD, Hp):
-    Hp = Hp + ROCD * Const.step_interval
+def calculate_Hp(ROCD, Hp, step_interval=Const.step_interval):
+    Hp = Hp + ROCD * step_interval
     return Hp
